@@ -140,6 +140,35 @@
     margin-left: 10px;
   }
 
+  .cost-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .cost-row .input-wrap { flex: 1; min-width: 0; }
+  .div-btn {
+    flex: 0 0 auto;
+    width: clamp(64px, 18vw, 76px);
+    font: inherit;
+    font-size: clamp(38px, 5.5vh, 46px);
+    font-weight: 700;
+    line-height: 1;
+    border: 3px solid var(--blue);
+    border-radius: 16px;
+    background: var(--blue-soft);
+    color: var(--blue-dark);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .div-btn:active { background: var(--blue); color: #fff; }
+  .cost-note {
+    font-size: clamp(20px, 2.9vh, 24px);
+    font-weight: 600;
+    color: var(--blue-dark);
+    margin-top: 4px;
+  }
+  .cost-note:empty { display: none; }
+
   .result {
     flex: 1;
     min-height: 130px;
@@ -197,13 +226,17 @@
 
   <!-- รู้ราคาทุนกับราคาขาย หากำไรเป็น % ของราคาขาย -->
   <section class="panel">
-    <label class="field">
-      <span class="field-name">ราคาทุน</span>
-      <span class="input-wrap">
-        <input id="p-cost" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="off" placeholder="0">
-        <span class="unit">บาท</span>
-      </span>
-    </label>
+    <div class="field">
+      <label class="field-name" for="p-cost">ราคาทุน</label>
+      <div class="cost-row">
+        <label class="input-wrap" for="p-cost">
+          <input id="p-cost" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="0">
+          <span class="unit">บาท</span>
+        </label>
+        <button type="button" class="div-btn" id="div-btn" aria-label="หาร">÷</button>
+      </div>
+      <div class="cost-note" id="cost-note"></div>
+    </div>
     <label class="field">
       <span class="field-name">ราคาขาย</span>
       <span class="input-wrap">
@@ -229,9 +262,23 @@
 
   function num(el) {
     var s = el.value.replace(/,/g, '').trim();
-    if (s === '' || s === '.') return null;
+    if (s === '') return null;
     var n = Number(s);
     return isFinite(n) ? n : null;
+  }
+
+  // ราคาทุนพิมพ์แบบหารได้ เช่น 560÷5 ถ้ายังไม่ใส่ตัวหาร ใช้ตัวเลขแรกไปก่อน
+  function costParts() {
+    var parts = $('p-cost').value.split('÷');
+    var a = parts[0] === '' ? null : Number(parts[0]);
+    var b = parts.length > 1 && parts[1] !== '' ? Number(parts[1]) : null;
+    return { a: a, b: b };
+  }
+
+  function costValue() {
+    var c = costParts();
+    if (c.a === null) return null;
+    return c.b ? c.a / c.b : c.a;
   }
 
   function fmt(n) {
@@ -243,9 +290,18 @@
     return Math.round(n).toLocaleString('th-TH');
   }
 
-  // รับเฉพาะตัวเลข
+  // รับเฉพาะตัวเลข ช่องราคาทุนยอมให้มีเครื่องหมายหารได้หนึ่งตัว
   function sanitize(el) {
-    var v = el.value.replace(/[^\d]/g, '');
+    var v;
+    if (el.id === 'p-cost') {
+      v = el.value.replace(/[\/:]/g, '÷').replace(/[^\d÷]/g, '');
+      var i = v.indexOf('÷');
+      if (i === 0) v = v.slice(1);
+      i = v.indexOf('÷');
+      if (i !== -1) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/÷/g, '');
+    } else {
+      v = el.value.replace(/[^\d]/g, '');
+    }
     if (v !== el.value) el.value = v;
   }
 
@@ -256,9 +312,12 @@
 
   /* ---------- หากำไร ---------- */
   function calcProfit() {
-    var cost = num($('p-cost'));
+    var cost = costValue();
     var sell = num($('p-sell'));
     var box = $('p-result');
+
+    var c = costParts();
+    $('cost-note').textContent = (c.a !== null && c.b) ? '= ' + fmt(c.a / c.b) + ' บาท' : '';
 
     if (sell === null || cost === null) {
       $('p-label').textContent = 'กำไร';
@@ -283,6 +342,7 @@
   }
 
   /* ---------- ช่องกรอก ---------- */
+  var skipSelect = false;
   var pairs = [['p-cost', 'p-sell', calcProfit]];
   pairs.forEach(function (pair) {
     var first = $(pair[0]), second = $(pair[1]), calc = pair[2];
@@ -290,6 +350,7 @@
       el.addEventListener('input', function () { sanitize(el); calc(); });
       // แตะช่องที่มีตัวเลขอยู่แล้ว เลือกทั้งหมดไว้ให้พิมพ์ทับได้เลย
       el.addEventListener('focus', function () {
+        if (skipSelect) { skipSelect = false; return; }
         setTimeout(function () { try { el.setSelectionRange(0, el.value.length); } catch (e) {} }, 0);
       });
     });
@@ -301,10 +362,24 @@
     });
   });
 
+  // ปุ่มหาร: ใส่เครื่องหมาย ÷ ต่อท้ายราคาทุน โดยไม่ให้แป้นพิมพ์หุบ
+  var divBtn = $('div-btn');
+  divBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  divBtn.addEventListener('touchstart', function (e) { e.preventDefault(); addDivide(); }, { passive: false });
+  divBtn.addEventListener('click', addDivide);
+  function addDivide() {
+    var el = $('p-cost');
+    if (el.value !== '' && el.value.indexOf('÷') === -1) el.value += '÷';
+    if (document.activeElement !== el) { skipSelect = true; el.focus(); }
+    var n = el.value.length;
+    try { el.setSelectionRange(n, n); } catch (e) {}
+    calcProfit();
+  }
+
   // แตะที่ว่างเพื่อเก็บแป้นพิมพ์
   document.addEventListener('touchstart', function (e) {
     var a = document.activeElement;
-    if (a && a.tagName === 'INPUT' && !e.target.closest('.input-wrap')) a.blur();
+    if (a && a.tagName === 'INPUT' && !e.target.closest('.input-wrap, .div-btn')) a.blur();
   }, { passive: true });
 
   document.querySelectorAll('[data-clear]').forEach(function (b) {
