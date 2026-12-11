@@ -144,7 +144,6 @@
     font-weight: 700;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
     display: flex;
     align-items: center;
   }
@@ -160,21 +159,11 @@
   .box.active .caret { display: inline-block; }
   .box-value.empty .caret { margin-left: 0; margin-right: 2px; order: -1; }
   @keyframes blink { 50% { opacity: 0; } }
-  .unit {
-    font-size: clamp(21px, 3vh, 24px);
-    font-weight: 600;
-    color: var(--muted);
-    margin-left: 8px;
+  .eq {
+    margin-left: 0.3em;
+    color: var(--blue);
   }
-  .cost-note {
-    margin-top: -4px;
-    text-align: right;
-    padding-right: 16px;
-    font-size: clamp(19px, 2.8vh, 22px);
-    font-weight: 700;
-    color: var(--blue-dark);
-  }
-  .cost-note:empty { display: none; }
+  .eq:empty { display: none; }
 
   /* ---------- ผลลัพธ์ ---------- */
   .result {
@@ -253,17 +242,13 @@
   <div class="row">
     <span class="row-name" id="name-cost">ราคาทุน</span>
     <button type="button" class="box active" id="box-cost" data-field="cost" aria-labelledby="name-cost">
-      <span class="box-value empty" id="val-cost"><span class="text">0</span><span class="caret"></span></span>
-      <span class="unit">บาท</span>
+      <span class="box-value empty" id="val-cost"><span class="text">0</span><span class="caret"></span><span class="eq" id="cost-eq"></span></span>
     </button>
   </div>
-  <div class="cost-note" id="cost-note"></div>
-
   <div class="row">
     <span class="row-name" id="name-sell">ราคาขาย</span>
     <button type="button" class="box" id="box-sell" data-field="sell" aria-labelledby="name-sell">
       <span class="box-value empty" id="val-sell"><span class="text">0</span><span class="caret"></span></span>
-      <span class="unit">บาท</span>
     </button>
   </div>
 
@@ -351,7 +336,9 @@
     });
 
     var c = parts(values.cost);
-    $('cost-note').textContent = (c.a !== null && c.b) ? '= ' + fmt(c.a / c.b) + ' บาท' : '';
+    $('cost-eq').textContent = (c.a !== null && c.b) ? '= ' + fmt(c.a / c.b) : '';
+    fit($('val-cost'));
+    fit($('val-sell'));
 
     var cost = amount('cost');
     var sell = amount('sell');
@@ -377,6 +364,17 @@
     }
     box.classList.add(loss ? 'bad' : 'good');
   }
+
+  // ตัวเลขยาวเกินช่อง ย่อตัวหนังสือลงจนพอดี
+  function fit(el) {
+    el.style.fontSize = '';
+    var size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 18) {
+      size -= 1;
+      el.style.fontSize = size + 'px';
+    }
+  }
+  window.addEventListener('resize', function () { fit($('val-cost')); fit($('val-sell')); });
 
   /* ---------- กดปุ่ม ---------- */
   function press(key) {
