@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1d5fa8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -10,8 +10,8 @@
 <meta name="application-name" content="คิดกำไร">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
-<title>ร้านรองเท้าแม่คุณ</title>
 <link rel="manifest" href="manifest.json">
+<title>ร้านรองเท้าแม่คุณ</title>
 <style>
   @font-face {
     font-family: "Sarabun";
@@ -71,6 +71,8 @@
     --ink: #17202b;
     --muted: #5b6878;
     --line: #c9d6e5;
+    --key: #ffffff;
+    --gap: clamp(6px, 1.2vh, 10px);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -80,103 +82,109 @@
     color: var(--ink);
     background: var(--sky);
     -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior: none;
   }
   main {
     max-width: 480px;
     margin: 0 auto;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 500px;
     display: flex;
     flex-direction: column;
-    gap: clamp(8px, 1.6vh, 14px);
-    padding: calc(env(safe-area-inset-top) + clamp(10px, 2vh, 18px)) 16px calc(env(safe-area-inset-bottom) + 14px);
+    gap: var(--gap);
+    padding: calc(env(safe-area-inset-top) + clamp(8px, 1.6vh, 16px)) 14px calc(env(safe-area-inset-bottom) + 12px);
   }
   h1 {
     margin: 0;
     text-align: center;
-    font-size: clamp(22px, 3.4vh, 28px);
+    font-size: clamp(21px, 3.2vh, 27px);
     font-weight: 700;
     color: var(--blue-dark);
   }
 
-  .panel { flex: 1; display: flex; flex-direction: column; gap: clamp(8px, 1.6vh, 14px); }
-
-  .field { display: block; }
-  .field-name {
-    display: block;
-    font-weight: 700;
-    font-size: clamp(21px, 3vh, 24px);
-    margin-bottom: 4px;
-  }
-  .input-wrap {
+  /* ---------- ช่องตัวเลข ---------- */
+  .row {
     display: flex;
     align-items: center;
+    gap: 10px;
+  }
+  .row-name {
+    flex: 0 0 auto;
+    width: 4.2em;
+    font-size: clamp(21px, 3vh, 24px);
+    font-weight: 700;
+  }
+  .box {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    font: inherit;
+    text-align: left;
     border: 3px solid var(--line);
     border-radius: 16px;
     background: #fff;
-    padding: 0 16px;
-  }
-  .input-wrap:focus-within {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 4px rgba(29, 95, 168, .15);
-  }
-  .input-wrap input {
-    flex: 1;
-    min-width: 0;
-    font: inherit;
-    font-size: clamp(32px, 5vh, 42px);
-    font-weight: 700;
-    border: 0;
-    outline: 0;
-    padding: clamp(4px, 0.8vh, 8px) 0;
-    background: transparent;
     color: var(--ink);
-  }
-  .input-wrap input::placeholder { color: #bccada; font-weight: 400; }
-  .unit {
-    font-size: clamp(22px, 3vh, 26px);
-    font-weight: 600;
-    color: var(--muted);
-    margin-left: 10px;
-  }
-
-  .cost-row {
-    display: flex;
-    gap: 8px;
-    align-items: stretch;
-  }
-  .cost-row .input-wrap { flex: 1; min-width: 0; }
-  .div-btn {
-    flex: 0 0 auto;
-    width: clamp(64px, 18vw, 76px);
-    font: inherit;
-    font-size: clamp(38px, 5.5vh, 46px);
-    font-weight: 700;
-    line-height: 1;
-    border: 3px solid var(--blue);
-    border-radius: 16px;
-    background: var(--blue-soft);
-    color: var(--blue-dark);
+    padding: clamp(2px, 0.6vh, 6px) 14px;
     cursor: pointer;
     touch-action: manipulation;
   }
-  .div-btn:active { background: var(--blue); color: #fff; }
-  .cost-note {
-    font-size: clamp(20px, 2.9vh, 24px);
+  .box.active {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px rgba(29, 95, 168, .15);
+  }
+  .box-value {
+    flex: 1;
+    min-width: 0;
+    font-size: clamp(30px, 4.8vh, 40px);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+  }
+  .box-value.empty { color: #bccada; font-weight: 400; }
+  .caret {
+    display: none;
+    width: 3px;
+    height: 0.9em;
+    margin-left: 2px;
+    background: var(--blue);
+    animation: blink 1s steps(1) infinite;
+  }
+  .box.active .caret { display: inline-block; }
+  .box-value.empty .caret { margin-left: 0; margin-right: 2px; order: -1; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .unit {
+    font-size: clamp(21px, 3vh, 24px);
     font-weight: 600;
+    color: var(--muted);
+    margin-left: 8px;
+  }
+  .cost-note {
+    margin-top: -4px;
+    text-align: right;
+    padding-right: 16px;
+    font-size: clamp(19px, 2.8vh, 22px);
+    font-weight: 700;
     color: var(--blue-dark);
-    margin-top: 4px;
   }
   .cost-note:empty { display: none; }
 
+  /* ---------- ผลลัพธ์ ---------- */
   .result {
     flex: 1;
-    min-height: 130px;
+    min-height: 92px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     border-radius: 20px;
-    padding: 10px 16px;
+    padding: 6px 14px;
     text-align: center;
     background: #fff;
     border: 3px dashed var(--line);
@@ -185,210 +193,265 @@
   .result.good { background: var(--blue-soft); border: 3px solid var(--blue); color: var(--blue-dark); }
   .result.bad { background: var(--red-soft); border: 3px solid var(--red); color: var(--red); }
   .result-label {
-    font-size: clamp(22px, 3.2vh, 26px);
+    font-size: clamp(20px, 2.9vh, 24px);
     font-weight: 700;
   }
   .result-value {
-    font-size: clamp(48px, 8.5vh, 68px);
+    font-size: clamp(42px, 7.5vh, 64px);
     font-weight: 700;
-    line-height: 1.1;
-    word-break: break-word;
+    line-height: 1.05;
   }
-  .result-value small {
-    font-size: .55em;
-    font-weight: 700;
-  }
+  .result-value small { font-size: .55em; }
   .result-sub {
-    font-size: clamp(20px, 2.9vh, 24px);
+    font-size: clamp(19px, 2.8vh, 23px);
     color: var(--ink);
-    min-height: 1.3em;
+    min-height: 1.2em;
   }
 
-  .clear {
-    display: block;
-    width: 100%;
-    font: inherit;
-    font-size: clamp(22px, 3vh, 24px);
-    font-weight: 700;
-    padding: clamp(8px, 1.4vh, 12px);
-    border-radius: 16px;
-    border: 3px solid var(--line);
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
+  /* ---------- แป้นตัวเลข ---------- */
+  .pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) 1.15fr;
+    grid-auto-rows: clamp(48px, 7.6vh, 66px);
+    gap: 8px;
   }
-  .clear:active { background: var(--blue-soft); }
+  .key {
+    font: inherit;
+    font-size: clamp(30px, 4.6vh, 38px);
+    font-weight: 700;
+    border: 0;
+    border-radius: 14px;
+    background: var(--key);
+    color: var(--ink);
+    box-shadow: 0 2px 0 #c3d0df;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .key.pressed { background: var(--blue-soft); transform: translateY(2px); box-shadow: none; }
+  .key-zero { grid-column: span 3; }
+  .key-op { background: #dbe7f6; color: var(--blue-dark); box-shadow: 0 2px 0 #b3c6de; }
+  .key-op.pressed { background: var(--blue); color: #fff; }
+  .key-back svg { width: 1.05em; height: 1.05em; }
+  .key-reset {
+    grid-row: span 2;
+    font-size: clamp(21px, 3vh, 24px);
+    line-height: 1.2;
+    background: #fff;
+    border: 3px solid var(--line);
+    box-shadow: none;
+  }
+  .key-reset.pressed { background: var(--blue-soft); }
 </style>
 </head>
 <body>
 <main>
   <h1>ร้านรองเท้าแม่คุณ</h1>
 
-  <!-- รู้ราคาทุนกับราคาขาย หากำไรเป็น % ของราคาขาย -->
-  <section class="panel">
-    <div class="field">
-      <label class="field-name" for="p-cost">ราคาทุน</label>
-      <div class="cost-row">
-        <label class="input-wrap" for="p-cost">
-          <input id="p-cost" type="text" inputmode="numeric" enterkeyhint="next" autocomplete="off" placeholder="0">
-          <span class="unit">บาท</span>
-        </label>
-        <button type="button" class="div-btn" id="div-btn" aria-label="หาร">÷</button>
-      </div>
-      <div class="cost-note" id="cost-note"></div>
-    </div>
-    <label class="field">
-      <span class="field-name">ราคาขาย</span>
-      <span class="input-wrap">
-        <input id="p-sell" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="0">
-        <span class="unit">บาท</span>
-      </span>
-    </label>
+  <div class="row">
+    <span class="row-name" id="name-cost">ราคาทุน</span>
+    <button type="button" class="box active" id="box-cost" data-field="cost" aria-labelledby="name-cost">
+      <span class="box-value empty" id="val-cost"><span class="text">0</span><span class="caret"></span></span>
+      <span class="unit">บาท</span>
+    </button>
+  </div>
+  <div class="cost-note" id="cost-note"></div>
 
-    <div class="result" id="p-result" aria-live="polite">
-      <div class="result-label" id="p-label">กำไร</div>
-      <div class="result-value" id="p-value">–</div>
-      <div class="result-sub" id="p-sub"></div>
-    </div>
+  <div class="row">
+    <span class="row-name" id="name-sell">ราคาขาย</span>
+    <button type="button" class="box" id="box-sell" data-field="sell" aria-labelledby="name-sell">
+      <span class="box-value empty" id="val-sell"><span class="text">0</span><span class="caret"></span></span>
+      <span class="unit">บาท</span>
+    </button>
+  </div>
 
-    <button class="clear" data-clear="p-cost p-sell">เริ่มใหม่</button>
-  </section>
+  <div class="result" id="result" aria-live="polite">
+    <div class="result-label" id="r-label">กำไร</div>
+    <div class="result-value" id="r-value">–</div>
+    <div class="result-sub" id="r-sub"></div>
+  </div>
 
+  <div class="pad">
+    <button type="button" class="key" data-key="7">7</button>
+    <button type="button" class="key" data-key="8">8</button>
+    <button type="button" class="key" data-key="9">9</button>
+    <button type="button" class="key key-op key-back" data-key="back" aria-label="ลบ">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17.5 9.5l-5 5M12.5 9.5l5 5"/></svg>
+    </button>
+
+    <button type="button" class="key" data-key="4">4</button>
+    <button type="button" class="key" data-key="5">5</button>
+    <button type="button" class="key" data-key="6">6</button>
+    <button type="button" class="key key-op" data-key="div" aria-label="หาร">÷</button>
+
+    <button type="button" class="key" data-key="1">1</button>
+    <button type="button" class="key" data-key="2">2</button>
+    <button type="button" class="key" data-key="3">3</button>
+    <button type="button" class="key key-reset" data-key="reset">เริ่มใหม่</button>
+
+    <button type="button" class="key key-zero" data-key="0">0</button>
+  </div>
 </main>
 
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
 
-  function num(el) {
-    var s = el.value.replace(/,/g, '').trim();
-    if (s === '') return null;
-    var n = Number(s);
-    return isFinite(n) ? n : null;
-  }
-
-  // ราคาทุนพิมพ์แบบหารได้ เช่น 560÷5 ถ้ายังไม่ใส่ตัวหาร ใช้ตัวเลขแรกไปก่อน
-  function costParts() {
-    var parts = $('p-cost').value.split('÷');
-    var a = parts[0] === '' ? null : Number(parts[0]);
-    var b = parts.length > 1 && parts[1] !== '' ? Number(parts[1]) : null;
-    return { a: a, b: b };
-  }
-
-  function costValue() {
-    var c = costParts();
-    if (c.a === null) return null;
-    return c.b ? c.a / c.b : c.a;
-  }
+  var MAX_DIGITS = 7;
+  var values = { cost: '', sell: '' };
+  var active = 'cost';
 
   function fmt(n) {
     var r = Math.round(n * 100) / 100;
     return r.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
-  function fmtPct(n) {
-    return Math.round(n).toLocaleString('th-TH');
+  function fmtInt(s) {
+    return s === '' ? '' : Number(s).toLocaleString('th-TH');
   }
 
-  // รับเฉพาะตัวเลข ช่องราคาทุนยอมให้มีเครื่องหมายหารได้หนึ่งตัว
-  function sanitize(el) {
-    var v;
-    if (el.id === 'p-cost') {
-      v = el.value.replace(/[\/:]/g, '÷').replace(/[^\d÷]/g, '');
-      var i = v.indexOf('÷');
-      if (i === 0) v = v.slice(1);
-      i = v.indexOf('÷');
-      if (i !== -1) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/÷/g, '');
+  // ราคาทุนหารได้ เช่น 560÷5 ถ้ายังไม่ใส่ตัวหาร ใช้ตัวเลขแรกไปก่อน
+  function parts(v) {
+    var p = v.split('÷');
+    return {
+      a: p[0] === '' ? null : Number(p[0]),
+      b: p.length > 1 && p[1] !== '' ? Number(p[1]) : null,
+      hasDiv: p.length > 1
+    };
+  }
+
+  function amount(field) {
+    var p = parts(values[field]);
+    if (p.a === null) return null;
+    return p.b ? p.a / p.b : p.a;
+  }
+
+  /* ---------- แสดงผล ---------- */
+  function showBox(field) {
+    var v = values[field];
+    var el = $('val-' + field);
+    var text = el.querySelector('.text');
+    if (v === '') {
+      text.textContent = '0';
+      el.classList.add('empty');
     } else {
-      v = el.value.replace(/[^\d]/g, '');
+      var p = v.split('÷');
+      text.textContent = fmtInt(p[0]) + (p.length > 1 ? '÷' + p[1] : '');
+      el.classList.remove('empty');
     }
-    if (v !== el.value) el.value = v;
   }
 
-  function setResult(box, state) {
-    box.classList.remove('good', 'bad');
-    if (state) box.classList.add(state);
-  }
+  function render() {
+    showBox('cost');
+    showBox('sell');
+    ['cost', 'sell'].forEach(function (f) {
+      $('box-' + f).classList.toggle('active', f === active);
+    });
 
-  /* ---------- หากำไร ---------- */
-  function calcProfit() {
-    var cost = costValue();
-    var sell = num($('p-sell'));
-    var box = $('p-result');
-
-    var c = costParts();
+    var c = parts(values.cost);
     $('cost-note').textContent = (c.a !== null && c.b) ? '= ' + fmt(c.a / c.b) + ' บาท' : '';
 
-    if (sell === null || cost === null) {
-      $('p-label').textContent = 'กำไร';
-      $('p-value').textContent = '–';
-      $('p-sub').textContent = '';
-      setResult(box, null);
+    var cost = amount('cost');
+    var sell = amount('sell');
+    var box = $('result');
+    box.classList.remove('good', 'bad');
+
+    if (cost === null || sell === null) {
+      $('r-label').textContent = 'กำไร';
+      $('r-value').textContent = '–';
+      $('r-sub').textContent = '';
       return;
     }
 
     var profit = sell - cost;
     var loss = profit < 0;
-    $('p-label').textContent = loss ? 'ขาดทุน' : 'กำไร';
-
+    $('r-label').textContent = loss ? 'ขาดทุน' : 'กำไร';
     if (sell > 0) {
-      $('p-value').innerHTML = fmtPct(Math.abs(profit) / sell * 100) + '<small>%</small>';
-      $('p-sub').textContent = 'เป็นเงิน ' + fmt(Math.abs(profit)) + ' บาท';
+      $('r-value').innerHTML = Math.round(Math.abs(profit) / sell * 100).toLocaleString('th-TH') + '<small>%</small>';
+      $('r-sub').textContent = 'เป็นเงิน ' + fmt(Math.abs(profit)) + ' บาท';
     } else {
-      $('p-value').innerHTML = fmt(Math.abs(profit)) + ' <small>บาท</small>';
-      $('p-sub').textContent = '';
+      $('r-value').innerHTML = fmt(Math.abs(profit)) + ' <small>บาท</small>';
+      $('r-sub').textContent = '';
     }
-    setResult(box, loss ? 'bad' : 'good');
+    box.classList.add(loss ? 'bad' : 'good');
   }
 
-  /* ---------- ช่องกรอก ---------- */
-  var skipSelect = false;
-  var pairs = [['p-cost', 'p-sell', calcProfit]];
-  pairs.forEach(function (pair) {
-    var first = $(pair[0]), second = $(pair[1]), calc = pair[2];
-    [first, second].forEach(function (el) {
-      el.addEventListener('input', function () { sanitize(el); calc(); });
-      // แตะช่องที่มีตัวเลขอยู่แล้ว เลือกทั้งหมดไว้ให้พิมพ์ทับได้เลย
-      el.addEventListener('focus', function () {
-        if (skipSelect) { skipSelect = false; return; }
-        setTimeout(function () { try { el.setSelectionRange(0, el.value.length); } catch (e) {} }, 0);
-      });
+  /* ---------- กดปุ่ม ---------- */
+  function press(key) {
+    var v = values[active];
+
+    if (key === 'reset') {
+      values.cost = '';
+      values.sell = '';
+      active = 'cost';
+    } else if (key === 'back') {
+      values[active] = v.slice(0, -1);
+    } else if (key === 'div') {
+      // หารได้เฉพาะราคาทุน และต้องมีตัวเลขก่อน
+      if (active === 'cost' && v !== '' && v.indexOf('÷') === -1) values.cost = v + '÷';
+    } else {
+      var p = v.split('÷');
+      var last = p[p.length - 1];
+      if (last.length >= MAX_DIGITS) return;
+      if (last === '0') p[p.length - 1] = key;      // ไม่เอา 0 นำหน้า
+      else p[p.length - 1] = last + key;
+      values[active] = p.join('÷');
+    }
+    render();
+  }
+
+  function flash(btn) {
+    btn.classList.add('pressed');
+    setTimeout(function () { btn.classList.remove('pressed'); }, 110);
+  }
+
+  // ใช้ pointerdown ให้ตอบสนองทันที ไม่ต้องรอ click
+  document.querySelectorAll('.key').forEach(function (btn) {
+    btn.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      flash(btn);
+      press(btn.dataset.key);
     });
-    first.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); second.focus(); }
+    btn.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
+  // กดปุ่มลบค้างไว้ ลบทั้งช่อง
+  (function () {
+    var back = document.querySelector('[data-key="back"]');
+    var timer = null;
+    back.addEventListener('pointerdown', function () {
+      timer = setTimeout(function () { values[active] = ''; render(); }, 600);
     });
-    second.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') { e.preventDefault(); second.blur(); }
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      back.addEventListener(ev, function () { clearTimeout(timer); });
+    });
+  })();
+
+  document.querySelectorAll('.box').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      active = b.dataset.field;
+      render();
     });
   });
 
-  // ปุ่มหาร: ใส่เครื่องหมาย ÷ ต่อท้ายราคาทุน โดยไม่ให้แป้นพิมพ์หุบ
-  var divBtn = $('div-btn');
-  divBtn.addEventListener('mousedown', function (e) { e.preventDefault(); });
-  divBtn.addEventListener('touchstart', function (e) { e.preventDefault(); addDivide(); }, { passive: false });
-  divBtn.addEventListener('click', addDivide);
-  function addDivide() {
-    var el = $('p-cost');
-    if (el.value !== '' && el.value.indexOf('÷') === -1) el.value += '÷';
-    if (document.activeElement !== el) { skipSelect = true; el.focus(); }
-    var n = el.value.length;
-    try { el.setSelectionRange(n, n); } catch (e) {}
-    calcProfit();
-  }
-
-  // แตะที่ว่างเพื่อเก็บแป้นพิมพ์
-  document.addEventListener('touchstart', function (e) {
-    var a = document.activeElement;
-    if (a && a.tagName === 'INPUT' && !e.target.closest('.input-wrap, .div-btn')) a.blur();
-  }, { passive: true });
-
-  document.querySelectorAll('[data-clear]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      b.dataset.clear.split(' ').forEach(function (id) { $(id).value = ''; });
-      calcProfit();
-    });
+  // แป้นพิมพ์คอมพิวเตอร์
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (/^[0-9]$/.test(k)) press(k);
+    else if (k === 'Backspace') press('back');
+    else if (k === '/' || k === '÷') press('div');
+    else if (k === 'Escape') press('reset');
+    else if (k === 'Enter' || k === 'Tab' || k === 'ArrowDown' || k === 'ArrowUp') {
+      e.preventDefault();
+      active = active === 'cost' ? 'sell' : 'cost';
+      render();
+    } else return;
   });
 
+  render();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
