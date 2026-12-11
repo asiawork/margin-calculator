@@ -293,6 +293,11 @@
     return r.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
+  // ผลหารปัดเป็นทศนิยมหนึ่งตำแหน่ง
+  function round1(n) {
+    return Math.round(n * 10) / 10;
+  }
+
   function fmtInt(s) {
     return s === '' ? '' : Number(s).toLocaleString('th-TH');
   }
@@ -310,7 +315,7 @@
   function amount(field) {
     var p = parts(values[field]);
     if (p.a === null) return null;
-    return p.b ? p.a / p.b : p.a;
+    return p.b ? round1(p.a / p.b) : p.a;
   }
 
   /* ---------- แสดงผล ---------- */
@@ -336,7 +341,7 @@
     });
 
     var c = parts(values.cost);
-    $('cost-eq').textContent = (c.a !== null && c.b) ? '= ' + fmt(c.a / c.b) : '';
+    $('cost-eq').textContent = (c.a !== null && c.b) ? '= ' + fmt(round1(c.a / c.b)) : '';
     fit($('val-cost'));
     fit($('val-sell'));
 
